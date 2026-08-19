@@ -16,6 +16,12 @@ export function retrieveBasket () {
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
       const id = req.params.id
+      const user = security.authenticatedUsers.from(req)
+      if (user === undefined || user === null || !user.bid || user.bid != parseInt(id, 10)) { // eslint-disable-line eqeqeq
+        res.status(401).send('An shopping basket belongs to a user.')
+        return
+      }
+
       const basket = await BasketModel.findOne({ where: { id }, include: [{ model: ProductModel, paranoid: false, as: 'Products' }] })
       /* jshint eqeqeq:false */
       challengeUtils.solveIf(challenges.basketAccessChallenge, () => {
